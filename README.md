@@ -51,4 +51,5 @@ do seu modelo em mãos. Flashar pode inutilizar o aparelho.
 | `ut/META-INF/.../updater-script` | arquivo exigido pelo formato de zip do TWRP, sem função |
 | `.gitignore` | impede o envio de arquivos gerados |
 
-Os zips prontos ficam na aba **Releases**.
+O zip do kernel pronto está em `dist/` (experimental; fonte: commit `a2655089` da base acima, com `kernel/halium.config`).
+O zip do Ubuntu Touch (~900 MB) não cabe no git: vai na aba **Releases** ou é gerado com `ut/build-zip.sh`.
