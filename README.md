@@ -37,3 +37,18 @@ O kernel é GPL-2.0; o código-fonte é o do repositório acima.
 
 Faça backup das partições `boot`, `dtbo`, `super` e `efs` e tenha o firmware Samsung
 do seu modelo em mãos. Flashar pode inutilizar o aparelho.
+
+## Arquivos
+
+| Arquivo | Para que serve |
+|---|---|
+| `kernel/halium.config` | opções do kernel que o Ubuntu Touch/Halium precisa |
+| `kernel/build.sh` | baixa o código do kernel e compila |
+| `kernel/package.sh` | empacota o kernel em zip AnyKernel3 |
+| `ut/build-zip.sh` | monta o zip do Ubuntu Touch (boot, dtbo, sistema) |
+| `ut/overlay.py` | permissões de hardware (udev) e serviço do Wi-Fi no sistema |
+| `ut/META-INF/.../update-binary` | instalador executado pelo TWRP |
+| `ut/META-INF/.../updater-script` | arquivo exigido pelo formato de zip do TWRP, sem função |
+| `.gitignore` | impede o envio de arquivos gerados |
+
+Os zips prontos ficam na aba **Releases**.
