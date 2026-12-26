@@ -9,6 +9,8 @@ BOOT=$OUT/arch/arm64/boot
 J=https://ci.ubports.com/job
 mkdir -p "$W/dl" "$W/zip"
 
+# TAR: precisa de um tar que preserve os links simbólicos do rootfs
+TAR=${TAR:-tar}
 get() { [ -s "$W/dl/$1" ] || curl -sSfL -o "$W/dl/$1" "$2"; }
 get gsi.tar.xz "$J/UBportsCommunityPortsJenkinsCI/job/ubports%252Fporting%252Fcommunity-ports%252Fjenkins-ci%252Fgeneric_arm64/job/halium-11.0/lastSuccessfulBuild/artifact/halium_halium_arm64.tar.xz"
 get rootfs.tar.gz "$J/ubuntu-touch-rootfs/job/ubports%252Ffocal/lastSuccessfulBuild/artifact/ubuntu-touch-android9plus-rootfs-arm64.tar.gz"
@@ -33,8 +35,13 @@ cp "$BOOT/dtbo.img" "$W/zip/"
 # rootfs.img
 R=$W/rootfs
 rm -rf "$R" "$W/zip/rootfs.img"; mkdir -p "$R"
-tar xpzf "$W/dl/rootfs.tar.gz" --numeric-owner -C "$R"
-tar xpJf "$W/dl/gsi.tar.xz" --numeric-owner -C "$R" --strip-components=1 system
+"$TAR" xpzf "$W/dl/rootfs.tar.gz" --numeric-owner -C "$R"
+"$TAR" xpJf "$W/dl/gsi.tar.xz" --numeric-owner -C "$R" --strip-components=1 system
+[ -L "$R/sbin" ] && [ -L "$R/data" ] || { echo "links não preservados; defina TAR"; exit 1; }
+COMMON=$W/dl/sm8250-common
+[ -d "$COMMON" ] || git clone -q --depth 1 -b lineage-24.0 \
+    https://github.com/LineageOS/android_device_samsung_sm8250-common "$COMMON"
+python3 -I "$HERE/overlay.py" "$R" "$COMMON/init/ueventd.qcom.rc"
 mke2fs -q -t ext4 -d "$R" "$W/zip/rootfs.img" 3584M
 rm -rf "$R"
 

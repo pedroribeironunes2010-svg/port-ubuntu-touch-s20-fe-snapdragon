@@ -27,4 +27,4 @@ make "${M[@]}" vendor/kona-perf_defconfig vendor/samsung/kona-sec-common.config 
     vendor/samsung/r8q.config vendor/not/ksu.config vendor/not/localversion.config \
     vendor/halium.config
 make "${M[@]}" olddefconfig
-make "${M[@]}" -j"$(nproc)" Image.gz dtbs dtbo.img
+make "${M[@]}" KCFLAGS="-O3 -mtune=cortex-a77" -j"$(nproc)" Image.gz dtbs dtbo.img
