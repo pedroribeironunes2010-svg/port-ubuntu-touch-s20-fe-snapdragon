@@ -1,0 +1,7 @@
+work/
+out/
+*.log
+*.img
+*.zip
+.env
+*.pem
