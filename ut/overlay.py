@@ -26,16 +26,19 @@ for line in open(ueventd):
         continue
     if p[2] not in IDS or p[3] not in IDS:
         continue
+    name = p[0].rsplit("/", 1)[1]
+    if name in ("", "*"):  # pasta/*: casaria com todo dispositivo
+        continue
     rules.append('ACTION=="add", KERNEL=="%s", OWNER="%d", GROUP="%d", MODE="%s"'
-                 % (p[0].rsplit("/", 1)[1], IDS[p[2]], IDS[p[3]], p[1]))
+                 % (name, IDS[p[2]], IDS[p[3]], p[1]))
 write("/etc/udev/rules.d/70-r8q.rules", "\n".join(rules) + "\n")
 
 write("/etc/systemd/system/r8q-wlan.service", """[Unit]
 Description=Liga o driver Wi-Fi qcacld
-After=lxc@android.service
+After=lxc-android-config.service
 
 [Service]
-Type=oneshot
+Type=simple
 ExecStart=/bin/sh -c 'for i in $(seq 90); do [ -e /dev/wlan ] && echo ON > /dev/wlan && exit 0; sleep 1; done; exit 1'
 
 [Install]

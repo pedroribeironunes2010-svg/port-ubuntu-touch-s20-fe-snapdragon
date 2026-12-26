@@ -17,11 +17,21 @@ fi
 P=/dev/block/by-name
 [ -b $P/boot ] && [ -b $P/dtbo ] || die "partições boot/dtbo não encontradas"
 
+T=/tmp/ut
+rm -rf $T; mkdir -p $T
+unzip -o "$ZIP" boot.img dtbo.img sha256sums -d $T || die "zip corrompido"
+(cd $T && sha256sum -c sha256sums) || die "boot/dtbo corrompidos"
+for n in boot dtbo; do
+    [ "$(stat -c%s $T/$n.img)" -le "$(blockdev --getsize64 $P/$n)" ] || die "$n.img não cabe na partição"
+done
+
 B=/data/ut-backup
 mkdir -p $B
 say "Backup de boot e dtbo em $B (copie para o PC)"
-dd if=$P/boot of=$B/boot.img bs=4096 || die "falha no backup do boot"
-dd if=$P/dtbo of=$B/dtbo.img bs=4096 || die "falha no backup do dtbo"
+for n in boot dtbo; do
+    [ -s $B/$n.img ] && continue  # não sobrescrever o original
+    dd if=$P/$n of=$B/$n.tmp bs=4096 && mv $B/$n.tmp $B/$n.img || die "falha no backup do $n"
+done
 
 say "Gravando o sistema (demora alguns minutos)"
 rm -f /data/rootfs.img
@@ -30,8 +40,17 @@ unzip -p "$ZIP" rootfs.img > /data/rootfs.img || die "falha ao extrair rootfs"
 sync
 
 say "Gravando dtbo e boot"
-unzip -p "$ZIP" dtbo.img | dd of=$P/dtbo bs=4096 || die "falha no dtbo"
-unzip -p "$ZIP" boot.img | dd of=$P/boot bs=4096 || die "falha no boot"
-sync
+flash() {
+    size=$(stat -c%s $T/$1.img)
+    dd if=$T/$1.img of=$P/$1 bs=4096 && sync &&
+    [ "$(head -c $size $P/$1 | sha256sum)" = "$(sha256sum < $T/$1.img)" ]
+}
+for n in dtbo boot; do
+    flash $n && continue
+    dd if=$B/dtbo.img of=$P/dtbo bs=4096
+    dd if=$B/boot.img of=$P/boot bs=4096
+    sync
+    die "falha ao gravar $n; backup restaurado"
+done
 say "Pronto. Reinicie o aparelho."
 exit 0

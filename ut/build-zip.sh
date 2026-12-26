@@ -46,6 +46,7 @@ mke2fs -q -t ext4 -d "$R" "$W/zip/rootfs.img" 3584M
 rm -rf "$R"
 
 cp -r "$HERE/META-INF" "$W/zip/"
+(cd "$W/zip" && sha256sum boot.img dtbo.img >sha256sums)
 rm -f "$W/ubuntu-touch-r8q-experimental.zip"
-(cd "$W/zip" && zip -qr "$W/ubuntu-touch-r8q-experimental.zip" META-INF boot.img dtbo.img rootfs.img)
+(cd "$W/zip" && zip -qr "$W/ubuntu-touch-r8q-experimental.zip" META-INF sha256sums boot.img dtbo.img rootfs.img)
 ls -l "$W/ubuntu-touch-r8q-experimental.zip"
