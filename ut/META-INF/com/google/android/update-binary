@@ -1,0 +1,37 @@
+#!/sbin/sh
+# Instalador TWRP. Argumentos: versão, fd de saída, zip.
+FD=/proc/self/fd/$2
+ZIP=$3
+say() { echo "ui_print $*" > $FD; echo "ui_print" > $FD; }
+die() { say "ERRO: $*"; exit 1; }
+
+say "Ubuntu Touch r8q - EXPERIMENTAL, nunca testado"
+case "$(getprop ro.product.device)$(getprop ro.boot.bootloader)" in
+    *r8q*|*G780G*|*G781*) ;;
+    *) die "este aparelho não é um S20 FE Snapdragon" ;;
+esac
+grep -q " /data " /proc/mounts || die "/data não está montada"
+if [ -d /data/system ] || [ -d /data/data ]; then
+    die "o Android ainda está em /data. Faça Wipe > Format Data, reinicie o TWRP e tente de novo (APAGA TUDO)"
+fi
+P=/dev/block/by-name
+[ -b $P/boot ] && [ -b $P/dtbo ] || die "partições boot/dtbo não encontradas"
+
+B=/data/ut-backup
+mkdir -p $B
+say "Backup de boot e dtbo em $B (copie para o PC)"
+dd if=$P/boot of=$B/boot.img bs=4096 || die "falha no backup do boot"
+dd if=$P/dtbo of=$B/dtbo.img bs=4096 || die "falha no backup do dtbo"
+
+say "Gravando o sistema (demora alguns minutos)"
+rm -f /data/rootfs.img
+unzip -p "$ZIP" rootfs.img > /data/rootfs.img || die "falha ao extrair rootfs"
+[ "$(stat -c%s /data/rootfs.img)" = 3758096384 ] || die "rootfs incompleto"
+sync
+
+say "Gravando dtbo e boot"
+unzip -p "$ZIP" dtbo.img | dd of=$P/dtbo bs=4096 || die "falha no dtbo"
+unzip -p "$ZIP" boot.img | dd of=$P/boot bs=4096 || die "falha no boot"
+sync
+say "Pronto. Reinicie o aparelho."
+exit 0

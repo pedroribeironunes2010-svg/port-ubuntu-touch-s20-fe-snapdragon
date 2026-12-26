@@ -10,7 +10,7 @@ Tentativa de port do Ubuntu Touch (Halium) para o S20 FE 4G (SM-G780G) e 5G (SM-
 |---|---|
 | Configuração Halium do kernel | compila (clang 20); `MEMCG` desligado |
 | Zip AnyKernel3 (TWRP), só kernel | gerado por `kernel/package.sh`, sem teste de boot |
-| Zip do Ubuntu Touch (TWRP) | pendente |
+| Zip do Ubuntu Touch (TWRP) | scripts em `ut/`, em desenvolvimento; zip ainda não validado |
 | AppArmor | compilado, mas inativo; faltam os patches da UBports |
 
 ## Kernel
